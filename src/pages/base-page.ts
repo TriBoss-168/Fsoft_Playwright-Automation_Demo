@@ -1,9 +1,11 @@
-import { Page } from '@playwright/test';
+import { expect } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 export class BasePage {
-    constructor(protected page: Page) {
-        this.page = page;
-    }
+  protected page: Page;
+  constructor(page: Page) {
+    this.page = page;
+  }
 }
 
-export { expect, Page } from '@playwright/test';
+export { expect };

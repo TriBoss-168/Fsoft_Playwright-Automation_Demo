@@ -4,3 +4,8 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /.github/
+.env
+*.log
+.DS_Store
+.vscode/
+.idea/

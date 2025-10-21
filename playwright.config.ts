@@ -1,33 +1,47 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const commonUse = {
+  baseURL: 'https://www.saucedemo.com/',
+  headless: true,
+  screenshot: { mode: 'only-on-failure' as const },
+  video: { mode: 'retain-on-failure' as const },
+  trace: { mode: 'on-first-retry' as const },
+  actionTimeout: 90 * 1000,
+  navigationTimeout: 90 * 1000,
+};
+
 export default defineConfig({
-    testDir: './src/tests',
-    timeout: 90 * 1000,
-    fullyParallel: true,
-    forbidOnly: !!process.env.CI,
-    retries: process.env.CI ? 2 : 0,
-    workers: process.env.CI ? 1 : undefined,
-    reporter: [['list'], ['html', { open: 'on-failure' }]],
+  testDir: './src/tests',
+  timeout: 90 * 1000,
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 2 : 0,
+  workers: process.env.CI ? 1 : undefined,
+  reporter: [['list'], ['html', { open: 'on-failure' }]],
 
-    use: {
-        baseURL: 'https://www.saucedemo.com',
-        headless: true,
-        screenshot: 'only-on-failure',
-        video: 'retain-on-failure',
-        actionTimeout: 90 * 1000,
-        navigationTimeout: 90 * 1000,
-        trace: 'on-first-retry',
+  use: commonUse, //defalut config, all projects will inherit
+
+  projects: [
+    {
+      name: 'chromium',
+      use: {
+        ...devices['Desktop Chrome'], // merge thêm device
+        ...commonUse,
+      },
     },
-
-    projects: [
-        {
-            name: 'chromium',
-            use: { ...devices['Desktop Chrome'] },
-        },
-
-        // {
-        //   name: 'firefox',
-        //   use: { ...devices['Desktop Firefox'] },
-        // },
-    ],
+    // {
+    //     name: 'firefox',
+    //     use: {
+    //         ...devices['Desktop Firefox'],
+    //         ...commonUse,
+    //     },
+    // },
+    // {
+    //     name: 'webkit',
+    //     use: {
+    //         ...devices['Desktop Safari'],
+    //         ...commonUse,
+    //     },
+    // },
+  ],
 });
