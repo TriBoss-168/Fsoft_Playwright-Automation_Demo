@@ -4,7 +4,6 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
-/.github/
 .env
 *.log
 .DS_Store
