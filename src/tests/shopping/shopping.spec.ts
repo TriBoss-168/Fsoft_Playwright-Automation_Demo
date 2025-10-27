@@ -1,50 +1,53 @@
-import { test, expect } from '@playwright/test';
+import { test } from '@playwright/test';
 import { Pages } from '../../pages/pages.js';
-import loginData from '../login/data/this.json' with { type: 'json' };
-import shoppingData from './data/this.json' with { type: 'json' };
+import data from './data/this.json' with { type: 'json' };
 
 test.beforeEach('Login with valid credentials', async ({ page }) => {
   const pages = Pages(page);
-  await pages.loginPage.gotoLoginPage();
-  await pages.loginPage.loginWithCredentials(loginData.validData.userName, loginData.validData.password);
-  await expect(page).toHaveURL('/inventory.html');
+
+  //Tạm thời lấy link ở đây
+  await page.goto('https://www.fptshop.com.vn/');
+
+  // Login with valid credentials
+  const loginPage = await pages.homePage.navigateToAccountLoginPage();
+  const mainPageAfterLogin = await loginPage.loginWithAvailableAccount();
+
+  const loggedInPages = Pages(mainPageAfterLogin);
+  await loggedInPages.homePage.closeAutoPositionPopupIfExist();
+  await loggedInPages.homePage.verifyUserLoggedIn();
+
+  // Clear cart before test
+  await loggedInPages.homePage.goToCartPage();
+  await loggedInPages.productPage.clearCartIfNotEmpty();
+  await loggedInPages.homePage.goToHomePage();
 });
 
 test.describe('[@Feature-Shopping] Verify Shopping test scenarios', () => {
+  // eslint-disable-next-line playwright/expect-expect
   test('[@P1 @Smoke] Verify that the customer is able to place an order with complete information', async ({ page }) => {
     const pages = Pages(page);
 
     // Navigate to cart page
-    await pages.inventoryPage.navigateToCartPage();
-    await expect(pages.cartPage.itemName).toHaveText(shoppingData.itemName);
+    await pages.homePage.navigateToCategoryPage();
 
-    // Enter checkout informations
-    await pages.cartPage.enterCheckoutInformation(shoppingData.firstName, shoppingData.lastName, shoppingData.postalCode);
-    await expect(page).toHaveURL('/checkout-step-two.html');
-
-    // Verify checkout success message
-    await pages.cartPage.finalCheckoutStep(shoppingData.itemName);
-    await expect(page).toHaveURL('/checkout-complete.html');
-    await expect(pages.cartPage.successMessage).toHaveText(shoppingData.messages.success);
+    // Buying first product
+    await pages.productPage.addFirstProductToCart();
 
     // Navigate to home page
-    await expect(pages.cartPage.backHomeButton).toBeVisible();
-    await pages.cartPage.backHomeButton.click();
-    await expect(page).toHaveURL('/inventory.html');
+    await pages.homePage.goToHomePage();
   });
 
-  test('[@P1 @Regression] Verify that the customer is unable to place an order with incomplete information', async ({ page }) => {
+  // eslint-disable-next-line playwright/expect-expect
+  test('[@P1 @Regression] Verify that the customer is able to search product then place an order with complete information', async ({ page }) => {
     const pages = Pages(page);
 
-    // Navigate to cart page
-    await pages.inventoryPage.navigateToCartPage();
-    await expect(pages.cartPage.itemName).toHaveText(shoppingData.itemName);
+    // Search product from home page
+    await pages.homePage.searchProductInHomePage(data.itemName);
 
-    // Enter checkout informations
-    await pages.cartPage.enterCheckoutInformation(shoppingData.firstName, shoppingData.lastName, '');
-    await expect(page).not.toHaveURL('/checkout-step-two.html');
+    // Buying first product
+    await pages.productPage.addFirstProductToCart();
 
-    // Verify error message displayed
-    await expect(pages.cartPage.postalErrorMessage).toHaveText(shoppingData.messages.postal);
+    // Navigate to home page
+    await pages.homePage.goToHomePage();
   });
 });

@@ -1,8 +1,6 @@
 {
-  "firstName": "John",
-  "lastName": "Doe",
-  "postalCode": "90001",
-  "itemName": "Sauce Labs Backpack",
+
+  "itemName": "Laptop asus",
   "messages": {
     "postal": "Error: Postal Code is required",
     "success": "Thank you for your order!"
